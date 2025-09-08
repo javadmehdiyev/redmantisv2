@@ -1,0 +1,506 @@
+[
+  {
+    "address": "10.1.1.49",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "8a:34:57:77:13:07",
+    "Date": "2025-09-08T13:59:31.260834+04:00",
+    "Ports": [
+      {
+        "number": 62078,
+        "service": "lockdownd",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.54",
+    "Hostname": "MacBook-Pro-2.local.",
+    "Os": "macOS",
+    "Type": "laptop",
+    "Hardware": "MacBook",
+    "Mac_vendor": "unknown",
+    "Mac": "e2:86:ff:d7:66:a9",
+    "Date": "2025-09-08T13:59:31.260853+04:00",
+    "Ports": [
+      {
+        "number": 3000,
+        "service": "unknown",
+        "Banner": ""
+      },
+      {
+        "number": 3306,
+        "service": "mysql",
+        "Banner": "B\u0000\u0000\u0000\ufffdj\u0004Host '10.1.1.38' is not allowed to connect to this MySQL server"
+      },
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 6379,
+        "service": "redis",
+        "Banner": "-DENIED Redis is running in protected mode because protected mode is enabled and no password is set for the default user. In this mode connections are only accepted from the loopback interface. If you..."
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      },
+      {
+        "number": 33060,
+        "service": "mysqlx",
+        "Banner": "\u0005\u0000\u0000\u0000\u000b\b\u0005\u001a\u0000"
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.26",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "3e:10:d1:d2:ff:0e",
+    "Date": "2025-09-08T13:59:31.260858+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.38",
+    "Hostname": "cavads-MacBook-Pro.local.",
+    "Os": "macOS",
+    "Type": "laptop",
+    "Hardware": "MacBook",
+    "Mac_vendor": "Apple, Inc.",
+    "Mac": "e2:0f:5c:18:7f:af",
+    "Date": "2025-09-08T13:59:31.260861+04:00",
+    "Ports": [
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.37",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "06:d8:7d:99:5e:b0",
+    "Date": "2025-09-08T13:59:31.260865+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.16",
+    "Hostname": "Rovshans-MacBook-Pro.local.",
+    "Os": "macOS",
+    "Type": "laptop",
+    "Hardware": "MacBook",
+    "Mac_vendor": "unknown",
+    "Mac": "76:7f:5b:e1:0a:e1",
+    "Date": "2025-09-08T13:59:31.26087+04:00",
+    "Ports": [
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "fe80::1460:63d2:cc71:ffdb",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "Apple, Inc.",
+    "Mac": "e2:0f:5c:18:7f:af",
+    "Date": "2025-09-08T13:59:31.260873+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.5",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "Unknown Vendor",
+    "Mac": "e4:0d:36:54:5c:6d",
+    "Date": "2025-09-08T13:59:31.260875+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.61",
+    "Hostname": "unknown",
+    "Os": "Linux",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "Unknown Vendor",
+    "Mac": "e4:0d:36:54:5c:6d",
+    "Date": "2025-09-08T13:59:31.260876+04:00",
+    "Ports": [
+      {
+        "number": 22,
+        "service": "ssh",
+        "Banner": "SSH-2.0-OpenSSH_9.9p1 Debian-1"
+      },
+      {
+        "number": 80,
+        "service": "http",
+        "Banner": "HTTP/1.1 502 Bad Gateway\r\nServer: nginx\r\nDate: Mon, 08 Sep 2025 09:59:12 GMT\r\nContent-Type: text/html\r\nContent-Length: 150\r\nConnection: keep-alive\r\n\r\n\u003chtml\u003e\r\n\u003chead\u003e\u003ctitle\u003e502 Bad Gateway\u003c/title\u003e\u003c/head\u003e\r\n\u003cbody\u003e\r\n\u003ccenter\u003e\u003ch1\u003e502 Bad Gateway\u003c/h1\u003e\u003c/center\u003e\r\n\u003chr\u003e\u003ccenter\u003enginx\u003c/center\u003e\r\n\u003c/body\u003e\r\n\u003c/html\u003e"
+      },
+      {
+        "number": 8080,
+        "service": "dotnet-remoting",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.57",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "16:3a:cb:9e:ef:70",
+    "Date": "2025-09-08T13:59:31.260895+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.9",
+    "Hostname": "Izzats-MacBook-Pro.local.",
+    "Os": "macOS",
+    "Type": "laptop",
+    "Hardware": "MacBook",
+    "Mac_vendor": "Apple, Inc.",
+    "Mac": "a2:43:eb:8c:4b:c1",
+    "Date": "2025-09-08T13:59:31.260897+04:00",
+    "Ports": [
+      {
+        "number": 80,
+        "service": "http",
+        "Banner": "HTTP/1.1 404 Not Found\r\nContent-Type: text/plain; charset=utf-8\r\nVary: Accept-Encoding\r\nX-Content-Type-Options: nosniff\r\nDate: Mon, 08 Sep 2025 09:59:12 GMT\r\nContent-Length: 19\r\n\r\n404 page not found"
+      },
+      {
+        "number": 88,
+        "service": "kerberos",
+        "Banner": ""
+      },
+      {
+        "number": 443,
+        "service": "https",
+        "Banner": ""
+      },
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      },
+      {
+        "number": 57621,
+        "service": "spotify-connect",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.32",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "d6:2f:55:ae:7c:b0",
+    "Date": "2025-09-08T13:59:31.260899+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.53",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "72:5b:d9:22:f9:51",
+    "Date": "2025-09-08T13:59:31.260901+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.1",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "Unknown Vendor",
+    "Mac": "78:18:ec:64:03:c4",
+    "Date": "2025-09-08T13:59:31.260903+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.65",
+    "Hostname": "tracezero.local.",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "fe:6a:0b:a4:24:7d",
+    "Date": "2025-09-08T13:59:31.260904+04:00",
+    "Ports": [
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.56",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "8e:ca:18:6d:6a:b1",
+    "Date": "2025-09-08T13:59:31.260912+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.40",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "76:5e:30:81:18:c7",
+    "Date": "2025-09-08T13:59:31.260913+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "fe80::c95:a697:8fe4:907a",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "76:5e:30:81:18:c7",
+    "Date": "2025-09-08T13:59:31.260915+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "fe80::40a:b12f:3e68:2e1d",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "52:6e:26:87:08:c9",
+    "Date": "2025-09-08T13:59:31.260923+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "fe80::c1d:876a:92:17cf",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "9e:0f:2d:70:e1:4f",
+    "Date": "2025-09-08T13:59:31.260924+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "fe80::4d8:7dff:fe99:5eb0",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "06:d8:7d:99:5e:b0",
+    "Date": "2025-09-08T13:59:31.260925+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.41",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "Intel Corporate",
+    "Mac": "c8:6e:08:33:f9:23",
+    "Date": "2025-09-08T13:59:31.260927+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.21",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "24:6a:0e:a2:f8:22",
+    "Date": "2025-09-08T13:59:31.260928+04:00",
+    "Ports": [
+      {
+        "number": 135,
+        "service": "dcerpc",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.66",
+    "Hostname": "Farids-MacBook-Pro.local.",
+    "Os": "macOS",
+    "Type": "laptop",
+    "Hardware": "MacBook",
+    "Mac_vendor": "unknown",
+    "Mac": "76:5e:30:81:18:c7",
+    "Date": "2025-09-08T13:59:31.26093+04:00",
+    "Ports": [
+      {
+        "number": 80,
+        "service": "http",
+        "Banner": "HTTP/1.1 404 Not Found\r\nDate: Mon, 8 Sep 2025 09:59:14 GMT\r\nContent-Type: text/plain\r\nContent-Length: 0"
+      },
+      {
+        "number": 5000,
+        "service": "raritan-csc",
+        "Banner": ""
+      },
+      {
+        "number": 7000,
+        "service": "airplay",
+        "Banner": ""
+      },
+      {
+        "number": 57621,
+        "service": "spotify-connect",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.35",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "52:6e:26:87:08:c9",
+    "Date": "2025-09-08T13:59:31.260932+04:00",
+    "Ports": [
+      {
+        "number": 62078,
+        "service": "lockdownd",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.14",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "ec:75:0c:92:ab:e0",
+    "Date": "2025-09-08T13:59:31.260936+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "fe80::864:b2a7:3a7a:31f0",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "46:d7:6d:40:45:85",
+    "Date": "2025-09-08T13:59:31.260937+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.19",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "2a:9c:1f:2c:db:0a",
+    "Date": "2025-09-08T13:59:31.260938+04:00",
+    "Ports": null,
+    "credtest": []
+  },
+  {
+    "address": "10.1.1.12",
+    "Hostname": "unknown",
+    "Os": "unknown",
+    "Type": "unknown",
+    "Hardware": "unknown",
+    "Mac_vendor": "unknown",
+    "Mac": "46:d7:6d:40:45:85",
+    "Date": "2025-09-08T13:59:31.26094+04:00",
+    "Ports": [
+      {
+        "number": 62078,
+        "service": "lockdownd",
+        "Banner": ""
+      }
+    ],
+    "credtest": []
+  }
+]

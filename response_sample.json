@@ -1,0 +1,242 @@
+{
+    "total_assets": 9,
+    "current_page": 1,
+    "page_size": 10,
+    "total_pages": 1,
+    "data": [
+      {
+        "address": "192.168.1.10",
+        "Hostname": "windows-desktop-01.local",
+        "Os": "Windows 11 Pro",
+        "Type": "desktop",
+        "Hardware": "Dell OptiPlex 7090",
+        "Mac_vendor": "Dell Inc.",
+        "Mac": "B4:96:91:12:34:56",
+        "screenshot": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+        "Date": "2025-09-02T14:30:15Z",
+        "Ports": [
+          {
+            "number": 135,
+            "service": "dcerpc",
+            "Banner": "MS-RPC"
+          },
+          {
+            "number": 445,
+            "service": "smb3",
+            "Banner": "SMB 3.1.1"
+          },
+          {
+            "number": 3389,
+            "service": "rdp",
+            "Banner": "Microsoft Terminal Services"
+          }
+        ],
+        "credtest": [
+          {
+            "serviceToTest": "rdp",
+            "isSuccess": false
+          },
+          {
+            "serviceToTest": "smb3",
+            "isSuccess": false
+          }
+        ]
+      },
+      {
+        "address": "192.168.1.15",
+        "Hostname": "macbook-pro-m2.local",
+        "Os": "macOS 14.6",
+        "Type": "laptop",
+        "Hardware": "MacBook Pro (M2, 2023)",
+        "Mac_vendor": "Apple, Inc.",
+        "Mac": "A8:5C:2C:87:65:43",
+        "screenshot": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABHNCSVQICAgIfAhkiAAAAAlwSFlzAAAAdgAAAHYBTnsmCAAAABl0RVh0U29mdHdhcmUAd3d3Lmlua3NjYXBlLm9yZ5vuPBoAAAFYSURBVDiNpZM9SwNBEIafgxCwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsLGwsA==",
+        "Date": "2025-09-02T14:30:22Z",
+        "Ports": [
+          {
+            "number": 22,
+            "service": "ssh",
+            "Banner": "SSH-2.0-OpenSSH_9.4"
+          },
+          {
+            "number": 7000,
+            "service": "airplay",
+            "Banner": "AirPlay/550.10"
+          },
+          {
+            "number": 5000,
+            "service": "airplay",
+            "Banner": "AirTunes/220.68"
+          }
+        ],
+        "credtest": [
+          {
+            "serviceToTest": "ssh",
+            "isSuccess": false
+          }
+        ]
+      },
+      {
+        "address": "192.168.1.20",
+        "Hostname": "ubuntu-server-01.local",
+        "Os": "Ubuntu 22.04 LTS",
+        "Type": "server",
+        "Hardware": "HP ProLiant DL380",
+        "Mac_vendor": "Hewlett Packard",
+        "Mac": "C4:12:FA:34:56:78",
+        "screenshot": "",
+        "Date": "2025-09-02T14:31:10Z",
+        "Ports": [
+          {
+            "number": 22,
+            "service": "ssh",
+            "Banner": "OpenSSH_8.9"
+          },
+          {
+            "number": 80,
+            "service": "http",
+            "Banner": "Apache/2.4.54"
+          }
+        ],
+        "credtest": [
+          {
+            "serviceToTest": "ssh",
+            "isSuccess": true
+          }
+        ]
+      },
+      {
+        "address": "192.168.1.25",
+        "Hostname": "raspberrypi.local",
+        "Os": "Raspberry Pi OS",
+        "Type": "iot",
+        "Hardware": "Raspberry Pi 4",
+        "Mac_vendor": "Raspberry Pi Foundation",
+        "Mac": "B8:27:EB:45:67:89",
+        "screenshot": "",
+        "Date": "2025-09-02T14:32:05Z",
+        "Ports": [
+          {
+            "number": 22,
+            "service": "ssh",
+            "Banner": "Raspbian SSH"
+          },
+          {
+            "number": 8080,
+            "service": "http-alt",
+            "Banner": "Node.js Express"
+          }
+        ],
+        "credtest": []
+      },
+      {
+        "address": "192.168.1.30",
+        "Hostname": "android-phone-01.local",
+        "Os": "Android 13",
+        "Type": "mobile",
+        "Hardware": "Samsung Galaxy S23",
+        "Mac_vendor": "Samsung Electronics",
+        "Mac": "D4:6E:0E:12:34:56",
+        "screenshot": "",
+        "Date": "2025-09-02T14:33:00Z",
+        "Ports": [],
+        "credtest": []
+      },
+      {
+        "address": "192.168.1.35",
+        "Hostname": "printer-hp.local",
+        "Os": "HP JetDirect",
+        "Type": "printer",
+        "Hardware": "HP LaserJet Pro M404",
+        "Mac_vendor": "HP Inc.",
+        "Mac": "F4:39:09:87:65:43",
+        "screenshot": "",
+        "Date": "2025-09-02T14:33:45Z",
+        "Ports": [
+          {
+            "number": 9100,
+            "service": "jetdirect",
+            "Banner": "HP JetDirect"
+          }
+        ],
+        "credtest": []
+      },
+      {
+        "address": "192.168.1.40",
+        "Hostname": "windows-server-02.local",
+        "Os": "Windows Server 2022",
+        "Type": "server",
+        "Hardware": "Lenovo ThinkSystem SR650",
+        "Mac_vendor": "Lenovo",
+        "Mac": "E8:6A:64:12:34:56",
+        "screenshot": "",
+        "Date": "2025-09-02T14:34:30Z",
+        "Ports": [
+          {
+            "number": 3389,
+            "service": "rdp",
+            "Banner": "Microsoft Terminal Services"
+          },
+          {
+            "number": 80,
+            "service": "http",
+            "Banner": "IIS/10.0"
+          }
+        ],
+        "credtest": [
+          {
+            "serviceToTest": "rdp",
+            "isSuccess": true
+          }
+        ]
+      },
+      {
+        "address": "192.168.1.45",
+        "Hostname": "smart-tv-lg.local",
+        "Os": "webOS 6.0",
+        "Type": "tv",
+        "Hardware": "LG OLED55CX",
+        "Mac_vendor": "LG Electronics",
+        "Mac": "A4:5E:60:12:34:56",
+        "screenshot": "",
+        "Date": "2025-09-02T14:35:15Z",
+        "Ports": [
+          {
+            "number": 8080,
+            "service": "web",
+            "Banner": "LG Web Server"
+          }
+        ],
+        "credtest": []
+      },
+      {
+        "address": "192.168.1.50",
+        "Hostname": "synology-nas.local",
+        "Os": "DSM 7.2",
+        "Type": "nas",
+        "Hardware": "Synology DS920+",
+        "Mac_vendor": "Synology Inc.",
+        "Mac": "00:11:32:12:34:56",
+        "screenshot": "",
+        "Date": "2025-09-02T14:36:00Z",
+        "Ports": [
+          {
+            "number": 5000,
+            "service": "http",
+            "Banner": "Synology Web Assistant"
+          },
+          {
+            "number": 22,
+            "service": "ssh",
+            "Banner": "OpenSSH_8.9"
+          }
+        ],
+        "credtest": [
+          {
+            "serviceToTest": "ssh",
+            "isSuccess": true
+          }
+        ]
+      }
+    ]
+  }
