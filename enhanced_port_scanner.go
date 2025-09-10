@@ -25,7 +25,8 @@ type EnhancedScanOptions struct {
 	ScanAllPorts     bool          // Scan all 65535 ports
 	ScanCommonPorts  bool          // Scan protocol-defined ports
 	ScanTopPorts     int           // Scan top N ports (0 = disabled)
-	CustomPorts      []int         // Additional custom ports
+	CustomPorts      []int         // Additional custom TCP ports
+	CustomUDPPorts   []int         // Additional custom UDP ports
 	MaxConcurrency   int           // Max concurrent connections (lower = more thorough)
 	BaseTimeout      time.Duration // Base timeout per port
 	RetryCount       int           // Number of retries for each port
@@ -149,7 +150,7 @@ func (e *EnhancedPortScanner) ScanHostThoroughly(host string, options EnhancedSc
 			defer func() { <-sem }()
 
 			result := e.scanPortThoroughly(host, p, "tcp", options)
-			if result != nil {
+			if result != nil && result.State == "open" {
 				mu.Lock()
 				results = append(results, *result)
 				// Removed verbose output for speed
@@ -164,7 +165,7 @@ func (e *EnhancedPortScanner) ScanHostThoroughly(host string, options EnhancedSc
 
 	// UDP Scanning if enabled
 	if e.enableUDPScan {
-		udpPorts := e.getUDPPorts()
+		udpPorts := e.getUDPPorts(options)
 		for _, port := range udpPorts {
 			wg.Add(1)
 			sem <- struct{}{}
@@ -173,13 +174,13 @@ func (e *EnhancedPortScanner) ScanHostThoroughly(host string, options EnhancedSc
 				defer wg.Done()
 				defer func() { <-sem }()
 
-				result := e.scanPortThoroughly(host, p, "udp", options)
-				if result != nil {
-					mu.Lock()
-					results = append(results, *result)
-					// Removed verbose output for speed
-					mu.Unlock()
-				}
+			result := e.scanPortThoroughly(host, p, "udp", options)
+			if result != nil && result.State == "open" {
+				mu.Lock()
+				results = append(results, *result)
+				// Removed verbose output for speed
+				mu.Unlock()
+			}
 
 				mu.Lock()
 				completed++
@@ -227,33 +228,40 @@ func (e *EnhancedPortScanner) scanPortThoroughly(host string, port int, protocol
 		Attempts:     0,
 	}
 
-	// Multiple connection attempts with increasing timeouts
+	// SIMPLE BUT EFFECTIVE port detection - if we can connect, it's open
 	var lastErr error
 	connected := false
+	totalResponseTime := time.Duration(0)
 	
 	for attempt := 1; attempt <= e.retryCount; attempt++ {
 		result.Attempts = attempt
 		
-		// Progressive timeout increase - reduced increment
-		timeout := e.baseTimeout + (time.Duration(attempt-1) * 1 * time.Second)
+		// Use reasonable timeout
+		timeout := e.baseTimeout
 		
 		start := time.Now()
 		conn, err := net.DialTimeout(protocol, fmt.Sprintf("%s:%d", host, port), timeout)
-		result.ResponseTime = time.Since(start)
+		responseTime := time.Since(start)
+		totalResponseTime += responseTime
 		
 		if err == nil {
+			// SUCCESS - Port is open!
 			connected = true
 			conn.Close()
-			result.State = "open"
 			break
+		} else {
+			lastErr = err
 		}
 		
-		lastErr = err
-		
-		// Shorter delay between attempts for speed
+		// Short delay between attempts
 		if attempt < e.retryCount {
-			time.Sleep(200 * time.Millisecond) // Reduced from 500ms
+			time.Sleep(200 * time.Millisecond)
 		}
+	}
+	
+	// Average response time
+	if result.Attempts > 0 {
+		result.ResponseTime = totalResponseTime / time.Duration(result.Attempts)
 	}
 
 	// If not connected after retries, check if it's filtered vs closed
@@ -498,12 +506,29 @@ func (e *EnhancedPortScanner) buildPortList(options EnhancedScanOptions) []int {
 	return ports
 }
 
-func (e *EnhancedPortScanner) getUDPPorts() []int {
-	var udpPorts []int
-	for _, protocol := range e.protocols {
-		if (protocol.Transport == "udp" || protocol.Transport == "both") && protocol.Port > 0 {
-			udpPorts = append(udpPorts, protocol.Port)
+func (e *EnhancedPortScanner) getUDPPorts(options EnhancedScanOptions) []int {
+	portSet := make(map[int]bool)
+	
+	// Add protocol-defined UDP ports if enabled
+	if options.ScanCommonPorts {
+		for _, protocol := range e.protocols {
+			if (protocol.Transport == "udp" || protocol.Transport == "both") && protocol.Port > 0 {
+				portSet[protocol.Port] = true
+			}
 		}
+	}
+	
+	// Add custom UDP ports
+	for _, port := range options.CustomUDPPorts {
+		if port > 0 && port <= 65535 {
+			portSet[port] = true
+		}
+	}
+	
+	// Convert to sorted slice
+	var udpPorts []int
+	for port := range portSet {
+		udpPorts = append(udpPorts, port)
 	}
 	sort.Ints(udpPorts)
 	return udpPorts
@@ -578,6 +603,225 @@ func (e *EnhancedPortScanner) getTopPorts(n int) []int {
 	return topPorts[:n]
 }
 
+// validateRealService performs very strict validation to ensure port has real service
+func (e *EnhancedPortScanner) validateRealService(conn net.Conn, port int, protocol string) bool {
+	if protocol == "udp" {
+		// UDP validation is simpler - if we can connect, it's likely open
+		return e.validateUDPService(conn, port)
+	}
+	
+	// TCP requires strict validation
+	return e.validateTCPService(conn, port)
+}
+
+// validateTCPService checks if TCP port has a real service running
+func (e *EnhancedPortScanner) validateTCPService(conn net.Conn, port int) bool {
+	conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+	conn.SetWriteDeadline(time.Now().Add(3 * time.Second))
+	
+	buffer := make([]byte, 2048)
+	
+	// Step 1: Check for immediate banner/greeting (many services send this)
+	conn.SetReadDeadline(time.Now().Add(1500 * time.Millisecond))
+	n, _ := conn.Read(buffer)
+	
+	if n > 0 {
+		banner := string(buffer[:n])
+		// Check for known service banners
+		if e.isKnownServiceBanner(banner, port) {
+			return true
+		}
+		// Any substantial response indicates a service
+		if len(strings.TrimSpace(banner)) > 3 {
+			return true
+		}
+	}
+	
+	// Step 2: Send port-specific probes
+	probe := e.getServiceProbe(port)
+	if probe != "" {
+		conn.Write([]byte(probe))
+		conn.SetReadDeadline(time.Now().Add(2 * time.Second))
+		n, _ = conn.Read(buffer)
+		
+		if n > 0 {
+			response := string(buffer[:n])
+			// More permissive response validation
+			if e.isValidServiceResponse(response, port) {
+				return true
+			}
+			// Any response longer than 10 chars is probably a service
+			if len(strings.TrimSpace(response)) > 10 {
+				return true
+			}
+		}
+	}
+	
+	// Step 3: For well-known ports, be more permissive
+	if e.isWellKnownPort(port) {
+		return true
+	}
+	
+	// Step 4: Try a simple connection test for other ports
+	// If we can connect and it doesn't immediately close, it's probably open
+	testBuffer := make([]byte, 1)
+	conn.SetReadDeadline(time.Now().Add(500 * time.Millisecond))
+	_, err := conn.Read(testBuffer)
+	
+	// If it times out waiting for data, the connection is stable (service listening)
+	// If it errors immediately, probably no service
+	if err != nil && strings.Contains(err.Error(), "timeout") {
+		return true
+	}
+	
+	return false
+}
+
+// validateUDPService checks UDP ports (simpler validation)
+func (e *EnhancedPortScanner) validateUDPService(conn net.Conn, port int) bool {
+	// For UDP, try sending a service-specific probe
+	probe := e.getUDPProbe(port)
+	if probe != "" {
+		conn.Write([]byte(probe))
+		conn.SetReadDeadline(time.Now().Add(3 * time.Second))
+		buffer := make([]byte, 1024)
+		n, _ := conn.Read(buffer)
+		return n > 0 // Any response indicates service
+	}
+	
+	// For unknown UDP ports, be conservative
+	return false
+}
+
+// isKnownServiceBanner checks if banner matches known service patterns
+func (e *EnhancedPortScanner) isKnownServiceBanner(banner string, port int) bool {
+	banner = strings.ToLower(banner)
+	
+	// Common service banners
+	knownBanners := map[int][]string{
+		21:   {"220", "ftp"},
+		22:   {"ssh-", "openssh"},
+		25:   {"220", "smtp", "esmtp"},
+		53:   {"dns"},
+		80:   {"http", "server:", "apache", "nginx"},
+		110:  {"pop3", "+ok"},
+		143:  {"imap", "* ok"},
+		443:  {"https", "ssl", "tls"},
+		993:  {"imaps"},
+		995:  {"pop3s"},
+		1433: {"microsoft sql server"},
+		3306: {"mysql"},
+		5432: {"postgresql"},
+	}
+	
+	if patterns, exists := knownBanners[port]; exists {
+		for _, pattern := range patterns {
+			if strings.Contains(banner, pattern) {
+				return true
+			}
+		}
+	}
+	
+	return false
+}
+
+// getServiceProbe returns appropriate probe for port
+func (e *EnhancedPortScanner) getServiceProbe(port int) string {
+	probes := map[int]string{
+		21:   "",                                    // FTP sends banner automatically
+		22:   "",                                    // SSH sends banner automatically  
+		25:   "EHLO test\r\n",                      // SMTP
+		53:   "",                                    // DNS
+		80:   "GET / HTTP/1.1\r\nHost: test\r\n\r\n", // HTTP
+		110:  "USER test\r\n",                      // POP3
+		143:  "A001 CAPABILITY\r\n",                // IMAP
+		443:  "",                                    // HTTPS (needs SSL handshake)
+		993:  "",                                    // IMAPS
+		995:  "",                                    // POP3S
+		1433: "",                                    // SQL Server
+		3306: "",                                    // MySQL
+		5432: "",                                    // PostgreSQL
+	}
+	
+	if probe, exists := probes[port]; exists {
+		return probe
+	}
+	
+	// Default HTTP probe for unknown ports
+	return "GET / HTTP/1.0\r\n\r\n"
+}
+
+// getUDPProbe returns UDP-specific probe
+func (e *EnhancedPortScanner) getUDPProbe(port int) string {
+	udpProbes := map[int]string{
+		53:   "\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04test\x03com\x00\x00\x01\x00\x01", // DNS query
+		69:   "\x00\x01test\x00netascii\x00",                                                              // TFTP
+		123:  "\x1b\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00", // NTP
+		161:  "\x30\x26\x02\x01\x01\x04\x06public\xa0\x19\x02\x01\x01\x02\x01\x00\x02\x01\x00\x30\x0e\x30\x0c\x06\x08\x2b\x06\x01\x02\x01\x01\x01\x00\x05\x00", // SNMP
+	}
+	
+	return udpProbes[port]
+}
+
+// isValidServiceResponse checks if response indicates real service
+func (e *EnhancedPortScanner) isValidServiceResponse(response string, port int) bool {
+	response = strings.ToLower(response)
+	
+	// Check for clear error responses that indicate no service
+	errorIndicators := []string{
+		"connection refused",
+		"connection reset",
+		"no route to host",
+		"network unreachable",
+	}
+	
+	for _, indicator := range errorIndicators {
+		if strings.Contains(response, indicator) {
+			return false
+		}
+	}
+	
+	// Check for positive service responses
+	validResponses := map[int][]string{
+		21:   {"220", "ftp", "ready"},
+		22:   {"ssh", "openssh", "protocol"},
+		25:   {"220", "250", "smtp", "esmtp", "mail"},
+		53:   {"dns"},
+		80:   {"http", "200", "301", "302", "400", "401", "403", "404", "500", "server:", "apache", "nginx"},
+		110:  {"+ok", "pop3", "ready"},
+		143:  {"* ok", "imap", "ready"},
+		443:  {"http", "ssl", "tls", "200", "400", "401", "403"},
+		993:  {"imaps", "ssl"},
+		995:  {"pop3s", "ssl"},
+		1433: {"sql", "server", "microsoft"},
+		3306: {"mysql", "mariadb"},
+		5432: {"postgresql", "postgres"},
+	}
+	
+	if patterns, exists := validResponses[port]; exists {
+		for _, pattern := range patterns {
+			if strings.Contains(response, pattern) {
+				return true
+			}
+		}
+		// Even for known ports, accept any substantial response
+		return len(strings.TrimSpace(response)) > 8
+	}
+	
+	// For unknown ports, any substantial response is good
+	return len(strings.TrimSpace(response)) > 5
+}
+
+// isWellKnownPort checks if port is well-known and should be more permissive
+func (e *EnhancedPortScanner) isWellKnownPort(port int) bool {
+	wellKnownPorts := map[int]bool{
+		21: true, 22: true, 23: true, 25: true, 53: true, 80: true, 110: true, 143: true,
+		443: true, 993: true, 995: true, 1433: true, 3306: true, 5432: true,
+	}
+	
+	return wellKnownPorts[port]
+}
+
 func (e *EnhancedPortScanner) extractVersionFromBanner(result *ServiceDetectionResult, fingerprint FingerprintRule, response string) {
 	// Implementation similar to the original but with more detailed extraction
 	// This is a simplified version
@@ -586,3 +830,4 @@ func (e *EnhancedPortScanner) extractVersionFromBanner(result *ServiceDetectionR
 		// Implementation would go here
 	}
 }
+

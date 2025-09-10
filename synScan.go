@@ -191,13 +191,13 @@ func performSYNScan(hosts []HostStatus, iface NetworkInfo) ([]HostStatus, error)
 			}
 
 			// Add a short delay between packets
-			time.Sleep(10 * time.Millisecond)
+			time.Sleep(5 * time.Millisecond)
 		}
 	}
 
 	// Wait for responses
 	fmt.Println("Waiting for SYN-ACK responses...")
-	time.Sleep(5 * time.Second)
+	time.Sleep(2 * time.Second)
 
 	// Stop the packet capture
 	close(stopChan)

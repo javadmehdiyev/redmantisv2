@@ -1,0 +1,69 @@
+RedMantis v2 - Network Scanner
+==============================
+
+Using network interface: en0 (10.1.1.38)
+Scanning 254 hosts on network 10.1.1.0/24...
+Starting comprehensive multi-technique scanning for better host discovery...
+
+=== Phase 0: Passive Network Discovery ===
+Starting mDNS discovery in parallel...
+Starting passive network discovery for 20 seconds...
+Listening for local network traffic without sending any packets
+Only collecting hosts in local network ranges (10.x.x.x, 192.168.x.x, 172.16-31.x.x)
+Starting mDNS discovery for hostname resolution...
+This will help identify device names and services
+Passive discovery in progress: found 0 hosts so far
+Passive discovery in progress: found 0 hosts so far
+Passive discovery in progress: found 0 hosts so far
+Passive discovery in progress: found 1 hosts so far
+Passive discovery in progress: found 2 hosts so far
+Passive discovery in progress: found 2 hosts so far
+Passive discovery completed: Found 2 hosts
+mDNS discovery completed: found 8 hosts with hostnames
+Discovered 36 services across 10 service types
+Discovered hostnames:
+  Host: Farids-MacBook-Pro.local., IPs: [10.1.1.66], Services: [_airplay._tcp _companion-link._tcp _raop._tcp]
+  Host: Izzats-MacBook-Pro.local., IPs: [10.1.1.9], Services: [_airplay._tcp _companion-link._tcp _raop._tcp]
+  Host: MacBook-Pro-2.local., IPs: [10.1.1.54], Services: [_airplay._tcp _companion-link._tcp _raop._tcp]
+  Host: Murads-MacBook-Pro.local., IPs: [10.1.1.26], Services: [_airplay._tcp _companion-link._tcp _device-info._tcp _hap._tcp _homekit._tcp _mqtt._tcp _raop._tcp _rdp._tcp _sftp-ssh._tcp _workstation._tcp]
+  Host: Rovshans-MacBook-Pro.local., IPs: [10.1.1.16], Services: [_airplay._tcp _raop._tcp]
+  Host: Script.local., IPs: [10.1.1.12], Services: [_device-info._tcp _hap._tcp _homekit._tcp _mqtt._tcp _raop._tcp _rdp._tcp _sftp-ssh._tcp _workstation._tcp]
+  Host: cavads-MacBook-Pro.local., IPs: [10.1.1.38], Services: [_airplay._tcp _companion-link._tcp _raop._tcp]
+  Host: tracezero.local., IPs: [10.1.1.65], Services: [_airplay._tcp _companion-link._tcp _raop._tcp]
+Passive discovery found 2 hosts
+
+=== Phase 1: ARP Scanning ===
+2025/09/10 15:35:00 [INFO] mdns: Closing client {true false 0x140002a0040 <nil> 0x140002a0050 <nil> 1 0x14000296d90 0x140000ae600}
+2025/09/10 15:35:00 [INFO] mdns: Closing client {true false 0x14000918020 <nil> 0x14000918030 <nil> 1 0x140003a4c40 0x140000ae600}
+2025/09/10 15:35:00 [INFO] mdns: Closing client {true false 0x14000144040 <nil> 0x14000144050 <nil> 1 0x14000034770 0x140000ae600}
+2025/09/10 15:35:00 [INFO] mdns: Closing client {true false 0x1400022a000 <nil> 0x1400022a010 <nil> 1 0x14000c30000 0x140000ae600}
+Sending ARP requests to all hosts...
+Initial scan: Found 14 hosts
+Retry #1: 5.5% of hosts have responded. Sending ARP requests to 240 non-responding hosts...
+Using timeout of 2.0 seconds for retry #1
+Waiting 3.0 seconds for responses...
+Retry #1: Found 2 new hosts (total: 16)
+Retry #2: 6.3% of hosts have responded. Sending ARP requests to 238 non-responding hosts...
+Using timeout of 3.0 seconds for retry #2
+Waiting 5.0 seconds for responses...
+Retry #2: Found 0 new hosts (total: 16)
+Retry #3: 6.3% of hosts have responded. Sending ARP requests to 238 non-responding hosts...
+Using timeout of 5.0 seconds for retry #3
+Waiting 7.0 seconds for responses...
+Retry #3: Found 1 new hosts (total: 17)
+
+Scan Summary:
+Initial scan: 14 hosts
+Retry #1: +2 hosts (total: 16)
+Retry #2: +0 hosts (total: 16)
+Retry #3: +1 hosts (total: 17)
+
+ARP scan found 17 alive hosts
+
+=== Phase 2: ICMP Ping Scanning ===
+Starting ICMP ping scan...
+ICMP scan completed: Found 14 alive hosts
+
+=== Phase 3: TCP Port Scanning ===
+Performing extended TCP port scan on 237 non-responding hosts...
+This may take a few minutes. Scanning 35 common ports per host.

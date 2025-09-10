@@ -374,7 +374,7 @@ func ScanHosts() {
 		mdnsResults = performMDNSDiscovery()
 	}()
 	
-	passiveResults, err := performPassiveDiscovery(primary, 20*time.Second)
+	passiveResults, err := performPassiveDiscovery(primary, 8*time.Second)
 	if err != nil {
 		fmt.Printf("Error during passive discovery: %v - continuing with active scanning\n", err)
 		// Continue with just active scanning
@@ -436,6 +436,10 @@ func ScanHosts() {
 	
 	// Step 8: Merge all results with hostnames
 	finalAssets := mergeAllResults(finalHosts, portScanResults, mdnsResults)
+	
+	// Step 9: Take screenshots of HTTP services
+	fmt.Println("\n=== Phase 6: HTTP Screenshot Capture ===")
+	finalAssets = performScreenshotCapture(finalAssets)
 
 	// Count alive hosts after all scans
 	aliveCount := 0
@@ -621,24 +625,36 @@ func performAdvancedPortScanning(hosts []HostStatus) map[string][]PortScanResult
 		return make(map[string][]PortScanResult)
 	}
 
-	fmt.Printf("Starting enhanced port scanning on %d alive hosts\n", len(aliveHosts))
-	fmt.Println("Using high-speed mode - 150 workers per port, 15 hosts in parallel")
-	fmt.Printf("Scanning %d hosts simultaneously with enhanced service detection\n", 15)
+	// Configure enhanced scanning options - using custom port list
+	customTCPPorts := []int{
+		21, 22, 23, 25, 53, 80, 81, 110, 111, 123, 135, 139, 389, 443, 445, 465, 500, 515, 548, 623, 636, 873, 902, 1080, 1099, 1433, 1521, 1883, 2049, 2181, 2375, 2379, 3128, 3306, 3389, 4730, 5222, 5432, 5555, 5601, 5672, 5900, 5938, 5984, 6000, 6379, 7001, 7077, 8080, 8081, 8443, 8545, 8686, 9000, 9001, 9042, 9092, 9200, 9418, 9999, 11211, 27017, 37777, 50000, 50070, 61616,
+	}
+	
+	// Custom UDP ports from your list (ports marked with U:)
+	customUDPPorts := []int{
+		53, 69, 88, 111, 123, 137, 161, 177, 427, 520, 523, 626, 1434, 1604, 1645, 1701, 1900, 2425, 5060, 5351, 5353, 5683, 11211, 33848,
+	}
 
-	// Configure enhanced scanning options - high speed with good accuracy
+	fmt.Printf("Starting enhanced port scanning on %d alive hosts\n", len(aliveHosts))
+	fmt.Println("Using SIMPLE validation - if we can connect, port is open")
+	fmt.Printf("Scanning %d TCP ports and %d UDP ports per host\n", len(customTCPPorts), len(customUDPPorts))
+	fmt.Printf("Direct connection test - no complex validation\n")
+	fmt.Printf("Scanning %d hosts simultaneously for maximum detection\n", 15)
+	
 	enhancedOptions := EnhancedScanOptions{
-		ScanAllPorts:     false,        // Don't scan all 65535 ports (too slow)
-		ScanCommonPorts:  true,         // Scan all protocol-defined ports
-		ScanTopPorts:     300,          // Reduced to 300 most common ports for speed
-		CustomPorts:      []int{},      // No additional custom ports
-		MaxConcurrency:   150,          // Increased to 150 workers per host
-		BaseTimeout:      2 * time.Second, // Reduced to 2 seconds
-		RetryCount:       1,            // Only 1 retry for speed
+		ScanAllPorts:     false,        // Don't scan all 65535 ports
+		ScanCommonPorts:  false,        // Don't use default common ports
+		ScanTopPorts:     0,            // Don't use top ports
+		CustomPorts:      customTCPPorts, // Use our specific custom TCP port list
+		CustomUDPPorts:   customUDPPorts, // Use our specific custom UDP port list
+		MaxConcurrency:   120,          // Balanced concurrency
+		BaseTimeout:      2 * time.Second, // Balanced timeout
+		RetryCount:       2,            // Reduced retries for speed
 		EnableSYNScan:    false,        // Disable SYN scan for now
-		EnableUDPScan:    false,        // Disable UDP for initial scan
+		EnableUDPScan:    true,         // Enable UDP scanning for UDP ports
 		EnableBannerGrab: true,         // Enable comprehensive banner grabbing
 		VerboseMode:      false,        // No verbose output
-		SlowAndThorough:  false,        // Fast mode
+		SlowAndThorough:  false,        // Balanced mode
 	}
 
 	// Create enhanced port scanner
@@ -670,17 +686,17 @@ func performAdvancedPortScanning(hosts []HostStatus) map[string][]PortScanResult
 
 			// Convert EnhancedPortResult to PortScanResult for compatibility
 			var portResults []PortScanResult
-			openCount := 0
 			for _, result := range enhancedResults {
-			if result.State == "open" {
 				portResults = append(portResults, PortScanResult{
-					Number:  result.Port,
-					Service: result.Service,
-					Banner:  result.Banner,
+					Number:    result.Port,
+					Service:   result.Service,
+					Banner:    result.Banner,
+					State:     result.State,
+					Transport: result.Protocol,
+					ResponseTime: int(result.ResponseTime.Milliseconds()),
 				})
-				openCount++
 			}
-			}
+			openCount := len(portResults) // All results are open ports now
 			
 			mu.Lock()
 			results[h.IPAddress] = portResults
@@ -699,13 +715,8 @@ func performAdvancedPortScanning(hosts []HostStatus) map[string][]PortScanResult
 	hostsWithOpenPorts := 0
 	
 	for ip, portResults := range results {
-		openPorts := 0
-		for _, result := range portResults {
-			if result.State == "open" {
-				openPorts++
-				totalOpenPorts++
-			}
-		}
+		openPorts := len(portResults) // All results are open ports now
+		totalOpenPorts += openPorts
 		if openPorts > 0 {
 			hostsWithOpenPorts++
 			fmt.Printf("Host %s: %d open ports\n", ip, openPorts)
@@ -1074,6 +1085,122 @@ func determineMacVendor(mac string) string {
 	}
 	
 	return "unknown"
+}
+
+// performScreenshotCapture takes screenshots of HTTP services on discovered assets
+func performScreenshotCapture(assets []Asset) []Asset {
+	fmt.Printf("Starting screenshot capture for HTTP services...\n")
+	
+	// Find assets with HTTP services
+	var httpAssets []Asset
+	for _, asset := range assets {
+		hasHTTP := false
+		for _, port := range asset.Ports {
+			if isHTTPService(port.Service, port.Number) {
+				hasHTTP = true
+				break
+			}
+		}
+		if hasHTTP {
+			httpAssets = append(httpAssets, asset)
+		}
+	}
+	
+	if len(httpAssets) == 0 {
+		fmt.Println("No HTTP services found for screenshot capture")
+		return assets
+	}
+	
+	fmt.Printf("Found %d assets with HTTP services\n", len(httpAssets))
+	
+	// Configure screenshot settings for asset management
+	config := DefaultScreenshotConfig()
+	config.Timeout = 15 * time.Second // Shorter timeout for network scanning
+	config.Width = 1280
+	config.Height = 720
+	
+	// Take screenshots with concurrency control
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	maxConcurrency := 3 // Conservative for network scanning
+	semaphore := make(chan struct{}, maxConcurrency)
+	
+	// Create asset map for easy updates
+	assetMap := make(map[string]*Asset)
+	for i := range assets {
+		assetMap[assets[i].Address] = &assets[i]
+	}
+	
+	successCount := 0
+	
+	for _, asset := range httpAssets {
+		for _, port := range asset.Ports {
+			if !isHTTPService(port.Service, port.Number) {
+				continue
+			}
+			
+			wg.Add(1)
+			go func(ip string, portNum int, service string) {
+				defer wg.Done()
+				semaphore <- struct{}{}
+				defer func() { <-semaphore }()
+				
+				fmt.Printf("Taking screenshot: %s:%d (%s)\n", ip, portNum, service)
+				
+				// Try HTTPS first if it's likely HTTPS, otherwise try HTTP first
+				var result *ScreenshotResult
+				if portNum == 443 || portNum == 8443 || service == "https" {
+					result = ScreenshotHTTPServiceWithHTTPS(ip, portNum, "/")
+				} else {
+					result = ScreenshotHTTPService(ip, portNum, "/")
+				}
+				
+				mu.Lock()
+				if result.Success {
+					if asset, exists := assetMap[ip]; exists {
+						asset.Screenshot = result.Base64
+						successCount++
+						fmt.Printf("✓ Screenshot captured for %s:%d (%d bytes)\n", 
+							ip, portNum, result.Size)
+					}
+				} else {
+					fmt.Printf("✗ Screenshot failed for %s:%d: %s\n", 
+						ip, portNum, result.Error)
+				}
+				mu.Unlock()
+			}(asset.Address, port.Number, port.Service)
+			
+			// Only take screenshot of the first HTTP service per host to avoid duplicates
+			break
+		}
+	}
+	
+	wg.Wait()
+	
+	fmt.Printf("\nScreenshot capture completed: %d/%d successful\n", successCount, len(httpAssets))
+	
+	return assets
+}
+
+// isHTTPService determines if a service is HTTP-based
+func isHTTPService(service string, port int) bool {
+	// Check by service name
+	httpServices := []string{"http", "https", "http-proxy", "http-alt", "https-alt", "web", "www"}
+	for _, httpSvc := range httpServices {
+		if strings.Contains(strings.ToLower(service), httpSvc) {
+			return true
+		}
+	}
+	
+	// Check by common HTTP ports
+	httpPorts := []int{80, 443, 8080, 8443, 8000, 8008, 8888, 3000, 5000, 9000, 9080, 9443}
+	for _, httpPort := range httpPorts {
+		if port == httpPort {
+			return true
+		}
+	}
+	
+	return false
 }
 
 // determineMacVendorFallback provides fallback MAC vendor lookup when API fails
